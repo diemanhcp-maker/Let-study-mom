@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nói Tiếng Úc</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f6f3;--card:#fff;--ink:#12261d;--sub:#455e53;--pri:#1b5a47;--on:#fff;--acc:#a8680a;--line:#c5d6cb;--ok:#17703a;--warn:#8f5200;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1b16;--card:#17291f;--ink:#eef6f1;--sub:#b3c9bd;--pri:#5fc9a3;--on:#08150f;--acc:#f0b34a;--line:#2f4a3c;--ok:#6fdc97;--warn:#f0b34a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1b16;--card:#17291f;--ink:#eef6f1;--sub:#b3c9bd;--pri:#5fc9a3;--on:#08150f;--acc:#f0b34a;--line:#2f4a3c;--ok:#6fdc97;--warn:#f0b34a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.55 "Atkinson Hyperlegible",Verdana,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:32px;line-height:1.2;margin:8px 0 10px}
+h2{font-size:25px;margin:18px 0 8px}
+p{margin:6px 0}.sub{color:var(--sub)}
+button{font:700 19px/1.3 "Atkinson Hyperlegible",Verdana,sans-serif;min-height:56px;padding:10px 18px;border-radius:16px;border:2px solid var(--pri);background:var(--card);color:var(--pri);cursor:pointer;margin:4px 6px 4px 0}
+button.main,button.on{background:var(--pri);color:var(--on)}
+button.big{width:100%;min-height:64px;font-size:21px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--acc);outline-offset:2px}
+.rec{background:#b3261e;color:#fff;border-color:#b3261e}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.en{font-size:26px;font-weight:700;line-height:1.35}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.nav button{flex:1;margin:0;min-width:46%}
+@media(min-width:620px){.nav button{min-width:0}}
+.pill{display:inline-block;padding:8px 16px;border-radius:99px;background:var(--card);border:2px solid var(--line);margin:4px 8px 4px 0;font-weight:700}
+.grid{display:grid;gap:10px}@media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+.grid button{text-align:left;margin:0;min-height:74px}
+.msg{padding:12px 16px;border-radius:16px;margin:10px 0;max-width:92%}
+.ai{background:var(--card);border:2px solid var(--line)}.me{background:var(--pri);color:var(--on);margin-left:auto}
+.fb{border-left:8px solid var(--ok);padding:10px 16px;background:var(--card);border-radius:12px;margin:12px 0}.fb.mid{border-color:var(--warn)}
+.hero{border-bottom:3px solid var(--acc);padding-bottom:12px;margin-bottom:10px}.hero span{display:block}
+.row{display:flex;gap:8px;align-items:center}
+input{flex:1;min-width:0;font:inherit;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:56px}
+details{margin:12px 0}summary{cursor:pointer;font-weight:700;padding:12px 0}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:14px;display:none;z-index:5;text-align:center}
+</style>
+</head>
+<body>
+<main><div id="app"></div></main>
+<div id="toast" role="status"></div>
+<script>
+/* ===== DỮ LIỆU =====
+ Mỗi chủ đề: [icon, tên VI, tên EN, [vai AI VI, EN], [câu mở đầu AI, dịch, gợi ý], MẪU CÂU, TỪ THAY THẾ]
+ Mẫu câu: [tiếng Anh, tiếng Việt, ngữ cảnh, câu đáp lại] ({x} được thay bằng từng mục).
+ 10 mẫu × 10 mục = 100 câu riêng biệt mỗi chủ đề. */
+const T=[
+["🛒","Đi siêu thị, đi chợ","Supermarket & markets",["nhân viên thu ngân Woolworths","a Woolworths checkout operator"],["G’day! Did you find everything you were after today?","Chào bạn! Hôm nay bạn tìm đủ đồ chưa?","Yeah, all sorted. Can I pay with eftpos?"],[
+["Sorry, where would I find {x}?","Xin lỗi, tôi tìm {x} ở đâu vậy?","Tìm hàng trong siêu thị","Aisle seven, on your left."],
+["How much is {x}?","{x} giá bao nhiêu?","Hỏi giá","That’s six ninety-nine."],
+["Is {x} on special this week?","Tuần này {x} có đang giảm giá không?","Hỏi khuyến mãi","Yep, it’s half price till Wednesday."],
+["Could you check if {x} is in stock?","Bạn kiểm tra giúp còn {x} không?","Nhờ nhân viên kiểm kho","Let me check the back for you."],
+["What’s the use-by date on {x}?","Hạn dùng của {x} là khi nào?","Hỏi hạn dùng","It’s good until the twelfth."],
+["Where does {x} come from?","{x} có nguồn gốc từ đâu?","Hỏi nguồn gốc","It’s Australian-grown, mate."],
+["Do you reckon {x} is better than the home brand?","Bạn thấy {x} có hơn hàng nhãn riêng không?","So sánh sản phẩm","Honestly, the home brand’s just as good."],
+["I’ll take {x}, thanks.","Cho tôi lấy {x} nhé, cảm ơn.","Chốt mua tại quầy","No worries. Anything else?"],
+["Sorry, I think {x} scanned twice.","Xin lỗi, hình như {x} bị quét hai lần.","Kiểm tra hóa đơn","Let me void that for you."],
+["Could you put {x} in a separate bag?","Bạn bỏ {x} vào túi riêng giúp tôi nhé?","Nhờ đóng túi","Sure thing."]
+],[["the carton of eggs","hộp trứng"],["the lamb mince","thịt cừu xay"],["the sourdough","bánh mì sourdough"],["the Vegemite","hũ Vegemite"],["the rice","gạo"],["the salmon","cá hồi"],["the olive oil","dầu ô liu"],["the milk","sữa"],["the bok choy","cải thìa"],["the laundry powder","bột giặt"]]],
+["👕","Mua sắm","Shopping",["nhân viên cửa hàng","a shop assistant"],["Hi there, are you being looked after?","Chào bạn, đã có ai hỗ trợ bạn chưa?","Just browsing, but is there a seniors discount?"],[
+["Does {x} come in another colour?","{x} có màu khác không?","Hỏi kiểu dáng, màu sắc","It comes in navy and charcoal."],
+["How long is the warranty on {x}?","Bảo hành cho {x} bao lâu?","Hỏi bảo hành","Twelve months, with the receipt."],
+["Is {x} on sale at the moment?","{x} hiện có đang giảm giá không?","Hỏi khuyến mãi","It’s twenty percent off today."],
+["I’d like to return {x}, it’s not quite right.","Tôi muốn trả lại {x}, không hợp lắm.","Đổi trả","Do you have your receipt?"],
+["Could I swap {x} for a different one?","Tôi đổi {x} sang cái khác được không?","Đổi hàng","Sure, as long as it’s unused."],
+["Is there any chance of a discount on {x}?","Có thể giảm giá cho {x} không?","Mặc cả nhẹ nhàng","I can knock ten percent off."],
+["What’s the difference between {x} and the cheaper one?","{x} khác gì cái rẻ hơn?","So sánh trước khi mua","Mostly the brand and the materials."],
+["Can I get a refund on {x}, or only store credit?","Hoàn tiền hay chỉ nhận tín dụng cửa hàng cho {x}?","Hỏi chính sách hoàn tiền","A full refund back to your card."],
+["I reckon {x} is a bit overpriced.","Tôi thấy {x} hơi đắt.","Nhận xét về giá","Fair enough, I’ll see what I can do."],
+["Do you offer lay-by on {x}?","Bạn có cho trả góp (lay-by) {x} không?","Hỏi trả góp","We do, with a small deposit."]
+],[["this jacket","cái áo khoác này"],["this backpack","cái ba lô này"],["this pair of runners","đôi giày chạy này"],["this vacuum cleaner","máy hút bụi này"],["this kettle","ấm đun này"],["this rice cooker","nồi cơm này"],["this doona","cái chăn này"],["this jumper","cái áo len này"],["this suitcase","vali này"],["this air fryer","nồi chiên không dầu này"]]],
+["🙋","Nhờ giúp đỡ","Asking for help",["người địa phương thân thiện","a friendly local"],["Sure, mate. What are you after?","Được chứ. Bạn đang tìm gì vậy?","Could you point me towards the post office?"],[
+["Sorry, could you point me towards {x}?","Xin lỗi, bạn chỉ giúp tôi hướng đến {x} nhé?","Nhờ chỉ đường","Just up the road, on your right."],
+["Is {x} within walking distance?","{x} có đi bộ tới được không?","Hỏi khoảng cách","Yeah, about ten minutes on foot."],
+["How long would it take to get to {x} on foot?","Đi bộ đến {x} mất bao lâu?","Hỏi thời gian đi","Fifteen minutes, give or take."],
+["Could you write down the address of {x}?","Bạn viết giúp địa chỉ {x} được không?","Nhờ ghi lại thông tin","Sure, have you got a pen?"],
+["Do you know what time {x} closes?","Bạn có biết mấy giờ {x} đóng cửa không?","Hỏi thông tin","Around five, I think."],
+["Is {x} open on weekends?","{x} có mở cuối tuần không?","Hỏi giờ mở cửa","Saturday mornings only."],
+["Could you show me {x} on the map?","Bạn chỉ giúp {x} trên bản đồ được không?","Nhờ chỉ trên điện thoại","Sure, we’re about here."],
+["Sorry, I didn’t catch that. Could you say it slower? I’m after {x}.","Xin lỗi, tôi chưa nghe kịp. Bạn nói chậm lại được không? Tôi đang tìm {x}.","Nhờ nói chậm lại","No dramas. Go straight, then turn left."],
+["Would you mind walking me to {x}?","Bạn dẫn tôi đến {x} được không?","Nhờ hỗ trợ trực tiếp","Sure, it’s on my way."],
+["I’m a bit lost, I’m trying to find {x}.","Tôi hơi lạc, đang tìm {x}.","Mở lời khi bị lạc","No worries, I’ll help you out."]
+],[["the nearest chemist","hiệu thuốc gần nhất"],["the post office","bưu điện"],["the train station","ga tàu"],["the town hall","tòa thị chính"],["the library","thư viện"],["the Centrelink office","văn phòng Centrelink"],["the bank","ngân hàng"],["the medical centre","trung tâm y tế"],["the bus interchange","bến xe buýt"],["the public toilets","nhà vệ sinh công cộng"]]],
+["🚆","Đi lại","Getting around",["tài xế xe buýt","a bus driver"],["Where are you headed today?","Hôm nay bạn đi đâu vậy?","Does this one go to the city?"],[
+["Does this one go to {x}?","Chuyến này có đi {x} không?","Hỏi trước khi lên xe","Yep, hop on."],
+["Which platform or stop do I need for {x}?","Tôi cần ra sân ga hay trạm nào để đi {x}?","Hỏi trạm dừng","Platform two, over the bridge."],
+["How much is a fare to {x}?","Giá vé đến {x} là bao nhiêu?","Mua vé","About four fifty with a concession card."],
+["Could you let me know when we get to {x}?","Khi đến {x} bạn báo giúp tôi nhé?","Nhờ báo trạm","Sure, I’ll give you a shout."],
+["Is the service to {x} running late?","Chuyến đi {x} có bị trễ không?","Hỏi trễ chuyến","Sorry, there’s a ten-minute delay."],
+["What’s the quickest way to get to {x} from here?","Từ đây đến {x} đi cách nào nhanh nhất?","Hỏi lộ trình","Take the train, then change at Central."],
+["Do I need to change lines to get to {x}?","Đến {x} tôi có phải đổi tuyến không?","Hỏi đổi tuyến","One change at the next stop."],
+["I think I’m on the wrong service. How do I get to {x}?","Hình như tôi lên nhầm chuyến. Làm sao đến {x}?","Lên nhầm xe","Hop off here and catch the 401."],
+["Can I use my concession card to get to {x}?","Tôi dùng thẻ concession đi {x} được không?","Hỏi vé ưu đãi","Yeah, just tap it on the reader."],
+["When’s the last service to {x} tonight?","Chuyến cuối đi {x} tối nay là mấy giờ?","Hỏi chuyến cuối","The last one leaves at ten forty."]
+],[["the city","trung tâm thành phố"],["the airport","sân bay"],["Central Station","ga Central"],["the hospital","bệnh viện"],["the shopping centre","trung tâm mua sắm"],["the beach","bãi biển"],["the university","trường đại học"],["Glenelg","Glenelg"],["the zoo","sở thú"],["the Botanic Gardens","vườn bách thảo"]]],
+["☕","Nhà hàng, quán cà phê","Cafés & restaurants",["nhân viên pha cà phê","a café barista"],["Morning! What can I get started for you?","Chào buổi sáng! Bạn dùng gì ạ?","Could I please get a flat white?"],[
+["I’ll have {x}, please.","Cho tôi {x}.","Gọi món","Coming right up."],
+["What’s {x} like? Is it worth getting?","{x} thế nào? Có đáng gọi không?","Hỏi gợi ý","It’s our most popular, mate."],
+["Can I make a special request with {x}? I’m allergic to nuts.","Tôi yêu cầu điều chỉnh {x} được không? Tôi dị ứng hạt.","Tùy chỉnh món","No dramas, I’ll let the kitchen know."],
+["Is {x} gluten free, or can it be made that way?","{x} có không chứa gluten, hoặc làm được như vậy không?","Hỏi thành phần","I’ll check with the chef."],
+["Sorry, {x} isn’t quite what I ordered.","Xin lỗi, {x} không đúng món tôi gọi.","Phản hồi món ăn","Sorry about that, I’ll sort it out."],
+["Could we get {x} to share between two?","Chúng tôi chia {x} cho hai người được không?","Chia phần","Sure, I’ll bring extra plates."],
+["How long will {x} take?","{x} mất bao lâu thì xong?","Hỏi thời gian chờ","About ten minutes."],
+["Could I get {x} as takeaway instead?","Tôi mang {x} về thay vì ăn tại chỗ được không?","Đổi sang mang đi","No worries, I’ll pop it in a box."],
+["Just checking, did you add {x} to our bill?","Cho tôi kiểm tra, bạn đã tính {x} vào hóa đơn chưa?","Kiểm tra hóa đơn","Yep, it’s on there."],
+["Could we split the bill? I’ll pay for {x}.","Chúng tôi chia hóa đơn nhé? Tôi trả phần {x}.","Chia bill","Sure, card or cash?"]
+],[["the flat white","ly flat white"],["the long black","ly long black"],["the fish and chips","món cá chiên khoai tây"],["the chicken parma","món gà parma"],["the barramundi","món cá barramundi"],["the meat pie","bánh nhân thịt"],["the eggs benedict","món trứng benedict"],["the lamington","bánh lamington"],["the steak sandwich","bánh mì kẹp bít tết"],["the Caesar salad","salad Caesar"]]],
+["🩺","Y tế (GP và Chemist)","Health (GP & chemist)",["bác sĩ gia đình (GP)","a GP"],["Come on in. What brings you in today?","Mời vào. Hôm nay bạn thấy thế nào?","I’ve had a sore throat for a few days."],[
+["I’ve had {x} for a few days now.","Tôi bị {x} mấy ngày nay rồi.","Mô tả triệu chứng","Okay, any other symptoms?"],
+["I’d like to book in with the GP about {x}.","Tôi muốn đặt lịch gặp bác sĩ về {x}.","Đặt lịch hẹn","I’ve got a spot at three o’clock."],
+["Do you reckon I should see a doctor about {x}?","Bạn thấy tôi có nên đi khám vì {x} không?","Hỏi tại hiệu thuốc","If it’s lasted a week, yes."],
+["Could you recommend something for {x}?","Bạn gợi ý thuốc cho {x} được không?","Tư vấn ở chemist","I’d try this one, twice a day."],
+["Is it safe to take that with my other tablets? I’ve got {x}.","Thuốc này uống chung với thuốc khác của tôi có an toàn không? Tôi bị {x}.","Hỏi tương tác thuốc","Let me check your list first."],
+["Sorry, I’m not sure how to describe {x} in English.","Xin lỗi, tôi không biết mô tả {x} bằng tiếng Anh.","Khi thiếu từ","That’s all right, point to where it hurts."],
+["Will I need a referral for {x}?","Tôi có cần giấy giới thiệu cho {x} không?","Hỏi chuyên khoa","I’ll write one up for you."],
+["Does Medicare cover the visit for {x}?","Medicare có chi trả cho lần khám {x} không?","Hỏi chi phí","Yes, we bulk bill with your card."],
+["How long does {x} usually last?","{x} thường kéo dài bao lâu?","Hỏi tiên lượng","A week or so, but let’s have a look."],
+["Could I get a medical certificate? I’ve been off work with {x}.","Cho tôi xin giấy chứng nhận y tế được không? Tôi nghỉ làm vì {x}.","Xin giấy nghỉ","Sure, I’ll write it up now."]
+],[["a sore throat","đau họng"],["a bad cough","ho nặng"],["a headache","đau đầu"],["back pain","đau lưng"],["a rash on my arm","phát ban ở tay"],["a fever","sốt"],["stomach cramps","đau quặn bụng"],["dizzy spells","chóng mặt từng cơn"],["a sore knee","đau đầu gối"],["trouble sleeping","khó ngủ"]]],
+["🏡","Giao tiếp xã hội","Social chat",["người hàng xóm","a neighbour"],["G’day! Bit warm today, isn’t it?","Chào bạn! Hôm nay hơi nóng nhỉ?","Yeah, I reckon it’s getting hotter every year."],[
+["What do you reckon about {x}?","Bạn nghĩ sao về {x}?","Mở chuyện","Honestly, I can’t complain."],
+["Did you hear anything about {x}?","Bạn có nghe gì về {x} không?","Hỏi tin","Not much, but I’ll keep an ear out."],
+["We were just chatting about {x}. Want to join us?","Chúng tôi đang nói về {x}. Bạn tham gia không?","Mời vào cuộc trò chuyện","Sure, why not."],
+["I’m not really across {x}. Can you fill me in?","Tôi chưa nắm rõ {x}. Bạn kể giúp tôi nhé?","Nhờ giải thích","Sure, it’s a bit of a story."],
+["Funny you should mention {x}, I was thinking the same.","Trùng hợp ghê, bạn nhắc đến {x}, tôi cũng đang nghĩ vậy.","Đồng tình","Ha, great minds think alike."],
+["How’s everything going with {x}?","Mọi chuyện về {x} thế nào rồi?","Hỏi thăm","Can’t complain, thanks for asking."],
+["I reckon {x} has been a bit much lately, hasn’t it?","Tôi thấy dạo này {x} hơi quá, đúng không?","Than phiền nhẹ","Tell me about it."],
+["Back in Vietnam, {x} is quite different.","Ở Việt Nam, {x} khá khác.","So sánh văn hóa","Oh really? I’d love to hear more."],
+["Sorry to change the subject, but what about {x}?","Xin lỗi đổi chủ đề, nhưng còn {x} thì sao?","Chuyển chủ đề","Fair question, let me think."],
+["Anyway, I’d better get going. We’ll chat about {x} next time.","Thôi tôi đi đây. Lần sau mình nói tiếp về {x} nhé.","Kết thúc cuộc trò chuyện","Sounds good, see you round."]
+],[["the weather","thời tiết"],["the footy","bóng bầu dục"],["the long weekend","kỳ nghỉ cuối tuần dài"],["the traffic","giao thông"],["the cost of living","chi phí sinh hoạt"],["the cricket","môn cricket"],["the local council","hội đồng địa phương"],["the summer heat","cái nóng mùa hè"],["the street party","buổi tiệc đường phố"],["the school pick-up","giờ đón con ở trường"]]],
+["📞","Gọi điện thoại","Phone calls",["lễ tân phòng khám nha khoa","a dental receptionist"],["Good morning, Smith Dental. How can I help?","Phòng khám Smith xin nghe. Tôi giúp gì được ạ?","Hi, I’d like to book an appointment."],[
+["Hi, I’m calling about an appointment with {x}.","Chào, tôi gọi về lịch hẹn với {x}.","Mở đầu cuộc gọi","Sure, can I grab your name?"],
+["What time does {x} open tomorrow?","Ngày mai {x} mở cửa lúc mấy giờ?","Hỏi giờ mở cửa","We open at eight-thirty."],
+["Sorry, the line’s crackly. Is this {x}?","Xin lỗi, đường dây rè. Đây có phải {x} không?","Xác nhận người nghe","Yes, speaking."],
+["Could I speak to someone at {x} about my account?","Tôi nói chuyện với ai đó ở {x} về tài khoản được không?","Xin gặp bộ phận phụ trách","Hold on, I’ll put you through."],
+["I’m returning a call from {x}.","Tôi gọi lại theo cuộc gọi của {x}.","Gọi lại","Who did you speak with?"],
+["Could you confirm my booking with {x} by text?","Bạn xác nhận lịch hẹn với {x} qua tin nhắn được không?","Xác nhận thông tin","Sure, can I grab your number?"],
+["I’d like to reschedule my appointment with {x}.","Tôi muốn dời lịch hẹn với {x}.","Đổi lịch","No worries, how’s Friday?"],
+["I’ve been on hold with {x} for twenty minutes.","Tôi chờ máy với {x} hai mươi phút rồi.","Phàn nàn lịch sự","Sorry about the wait."],
+["Could I leave a message for someone at {x}?","Tôi để lại lời nhắn cho ai đó ở {x} được không?","Để lại lời nhắn","Of course, go ahead."],
+["Could I get a reference number for my call with {x}?","Cho tôi mã tham chiếu cuộc gọi với {x} được không?","Xin mã theo dõi","Sure, it’s four seven two one."]
+],[["the dentist","nha sĩ"],["the GP clinic","phòng khám GP"],["the electrician","thợ điện"],["the internet provider","nhà cung cấp internet"],["the bank","ngân hàng"],["the council","hội đồng thành phố"],["the real estate agent","công ty môi giới nhà"],["the hairdresser","tiệm cắt tóc"],["the mechanic","tiệm sửa xe"],["the energy company","công ty điện"]]],
+["🚨","Tình huống khẩn cấp","Emergencies",["tổng đài 000","a triple zero operator"],["Triple zero. Do you need police, fire or ambulance?","Tổng đài 000. Bạn cần cảnh sát, cứu hỏa hay cấp cứu?","I need an ambulance, there’s been a car accident."],[
+["Triple zero? I need to report {x}.","Tổng đài 000 phải không? Tôi cần báo {x}.","Mở đầu cuộc gọi","What’s the address of the emergency?"],
+["Please send help, there’s {x}.","Làm ơn cử người đến, có {x}.","Kêu cứu","Help is on the way, stay on the line."],
+["I’m at twelve Smith Street. There’s {x}.","Tôi ở số 12 đường Smith. Có {x}.","Đọc địa chỉ","Is anyone hurt?"],
+["Is anyone nearby? We’ve got {x} and need a hand!","Có ai gần đây không? Có {x}, cần giúp!","Nhờ người xung quanh","Yeah, I’m coming!"],
+["I don’t know the exact address, but there’s {x} near the servo.","Tôi không biết chính xác địa chỉ, nhưng có {x} gần trạm xăng.","Mô tả vị trí","Okay, what’s the nearest cross street?"],
+["Should I move away from the area? There’s {x}.","Tôi có nên rời khỏi khu vực không? Có {x}.","Hỏi cách xử lý","Yes, keep a safe distance."],
+["Which service do I need for {x}? Police, fire or ambulance?","Với {x} tôi cần dịch vụ nào? Cảnh sát, cứu hỏa hay cấp cứu?","Chọn dịch vụ","I’ll connect you now."],
+["Can you send someone quickly? There’s {x} and I’m on my own.","Cử người đến nhanh được không? Có {x} và tôi chỉ có một mình.","Cần hỗ trợ gấp","They’ll be there in minutes."],
+["It happened a few minutes ago. We’ve got {x}.","Chuyện xảy ra vài phút trước. Chúng tôi gặp {x}.","Báo thời điểm","Okay, can you stay calm for me?"],
+["I’m calling for my neighbour. There’s {x} at her place.","Tôi gọi giúp hàng xóm. Có {x} ở nhà bà ấy.","Báo thay người khác","Is she safe right now?"]
+],[["a car accident","tai nạn xe"],["a house fire","cháy nhà"],["a medical emergency","ca cấp cứu y tế"],["a break-in","vụ đột nhập"],["a gas leak","rò rỉ gas"],["someone collapsed on the footpath","người ngã quỵ trên vỉa hè"],["a snake in the yard","con rắn trong sân"],["a power line down","dây điện bị đứt"],["a flooded street","đường ngập nước"],["a suspicious person","người khả nghi"]]],
+["🔧","Sinh hoạt hằng ngày","Daily life & services",["người quản lý nhà cho thuê","a property manager"],["Hi, it’s Sam from the real estate. What’s the issue?","Chào, Sam bên công ty nhà đây. Có vấn đề gì vậy?","The hot water isn’t working in my unit."],[
+["Hi, {x} isn’t working. Could someone take a look?","Chào, {x} không hoạt động. Cử người xem giúp được không?","Báo hỏng hóc","I’ll organise a tradie for you."],
+["The landlord was meant to fix {x} last week.","Chủ nhà đáng lẽ phải sửa {x} từ tuần trước.","Nhắc việc chưa xử lý","I’ll chase it up with the owner."],
+["Could you send a tradie round to look at {x}?","Bạn cử thợ đến xem {x} được không?","Nhờ thợ sửa","I can book someone for Thursday."],
+["Is {x} covered by the lease, or do I pay for it?","{x} thuộc trách nhiệm theo hợp đồng thuê hay tôi phải trả?","Hỏi trách nhiệm","That’s the landlord’s responsibility."],
+["I’d like to report a fault with {x} in my unit.","Tôi muốn báo lỗi {x} trong căn hộ của tôi.","Báo sửa chữa","Can you send us a photo?"],
+["When’s the next inspection? I’d like {x} sorted before then.","Khi nào kiểm tra nhà tiếp theo? Tôi muốn {x} được sửa trước đó.","Hỏi lịch inspection","It’s on the fifteenth."],
+["Could you give me a time window for someone to fix {x}?","Bạn cho tôi khung giờ người đến sửa {x} được không?","Hỏi khung giờ","Between eight and twelve."],
+["Can you email me a quote for fixing {x}?","Bạn gửi email báo giá sửa {x} được không?","Xin báo giá","Sure, I’ll send it today."],
+["It’s urgent. Could we get {x} fixed today?","Việc gấp. Hôm nay sửa {x} được không?","Yêu cầu khẩn","I’ll see what we can do."],
+["I’ve paid the bond. Could you confirm {x} is in good condition?","Tôi đã đóng tiền cọc (bond). Bạn xác nhận {x} còn tốt không?","Kiểm tra tình trạng nhà","It’s listed on the condition report."]
+],[["the hot water","nước nóng"],["the dishwasher","máy rửa chén"],["the air conditioner","máy lạnh"],["the front door lock","khóa cửa trước"],["the internet","internet"],["the power","điện"],["the washing machine","máy giặt"],["the heater","máy sưởi"],["the stove","bếp"],["the smoke alarm","chuông báo khói"]]]
+];
+/* Tạo 100 câu mỗi chủ đề từ mẫu × mục thay thế */
+const PH=T.map(tp=>{const a=[];tp[5].forEach(m=>tp[6].forEach(f=>a.push({en:m[0].replace('{x}',f[0]),vi:m[1].replace('{x}',f[1]),cx:m[2],re:m[3]})));return a});
+
+/* ===== NGÔN NGỮ GIAO DIỆN [VI, EN] ===== */
+const L={
+h1:["Học những câu cần dùng","Learn the phrases you need"],h2:["Nghe người Úc nói","Hear Aussies speak"],h3:["Tự tin nói chuyện mỗi ngày","Speak with confidence every day"],
+sub:["Mỗi ngày chỉ cần 1 câu là giữ được chuỗi. Học bao nhiêu tùy sức bạn.","Just one phrase a day keeps your streak. Learn as much as you like."],
+nHome:["🏠 Trang chủ","🏠 Home"],nTopics:["📚 Chủ đề","📚 Topics"],nReview:["🔁 Ôn nhanh","🔁 Review"],nSet:["⚙️ Cài đặt","⚙️ Settings"],
+streak:["ngày liên tiếp","day streak"],practised:["câu đã luyện","phrases practised"],cont:["▶ Học tiếp","▶ Continue"],
+topics:["10 chủ đề × 100 câu","10 topics × 100 phrases"],phrase:["Câu","Phrase"],ctx:["Ngữ cảnh","When to use it"],reply:["Cách đáp lại","A natural reply"],
+listen:["🔊 Nghe mẫu","🔊 Listen"],slow:["🐢 Nghe chậm","🐢 Slow"],speak:["🎤 Bấm để nói","🎤 Tap to speak"],
+learnTab:["📖 Học câu","📖 Phrases"],chatTab:["🎭 Đóng vai","🎭 Roleplay"],all:["Xem cả 100 câu","See all 100 phrases"],
+great:["🌟 Rất tốt! Người Úc nghe sẽ hiểu ngay.","🌟 Great! An Aussie would understand you straight away."],
+good:["👍 Gần đúng rồi! Chú ý thêm:","👍 Nearly there! Watch these:"],
+again:["💪 Thử lại nhé: nghe chậm rồi nói theo. Từ cần luyện:","💪 Try again: listen slowly, then repeat. Work on:"],heard:["Máy nghe được","Heard"],
+micOff:["Micro hiện không hoạt động trên thiết bị/trình duyệt này. Bạn vẫn luyện nói bình thường bằng cách nhập câu trả lời bên dưới và nghe AI đọc đối chiếu.","The microphone isn’t working on this device/browser. You can still practise normally by typing your answer below and listening to the AI to compare."],
+noMic:["Không dùng mic (Chế độ gõ & nghe đối chiếu)","No mic (Type & listen mode)"],typed:["Bạn đã gõ","You typed"],marked:["Đã ghi nhận! Chuỗi ngày của bạn được giữ.","Saved! Your streak is kept."],hearAI:["Nghe AI đọc","Hear it"],
+typeIt:["Gõ câu bạn vừa nói...","Type what you said..."],check:["✔ Kiểm tra","✔ Check"],self:["✅ Đánh dấu đã luyện nói câu này","✅ Mark this phrase as practised"],
+listening:["🎤 Đang nghe... mời bạn nói","🎤 Listening... go ahead"],nohear:["Chưa nghe rõ. Thử lại hoặc gõ câu của bạn.","Didn’t catch that. Try again or type it."],
+chatWith:["Trò chuyện với","Chatting with"],send:["Gửi","Send"],cSlow:["🐢 Nhắc lại chậm hơn","🐢 Say it slower"],cTrans:["🇻🇳 Dịch tiếng Việt","🇻🇳 Vietnamese help"],cHint:["💡 Gợi ý câu trả lời","💡 Suggest a reply"],
+trySay:["Bạn thử nói:","Try saying:"],useIt:["✔ Gửi câu này","✔ Send this"],
+sLang:["Ngôn ngữ giao diện","Interface language"],sVoice:["Giọng đọc tiếng Anh Úc","Australian English voice"],male:["👨 Giọng nam","👨 Male"],female:["👩 Giọng nữ","👩 Female"],
+sSpeed:["Tốc độ đọc mặc định","Default speed"],normal:["Bình thường","Normal"],slowO:["Chậm","Slow"],sMic:["Dùng micro","Use microphone"],on:["Bật","On"],off:["Tắt","Off"],test:["🔊 Thử giọng","🔊 Test voice"],
+none:["Chưa có câu nào. Hãy nghe thử một câu nhé!","Nothing yet. Listen to a phrase to begin!"],
+noAU:["Máy chưa có giọng Úc, đang dùng giọng gần nhất.","No Australian voice installed, using the closest one."],noTTS:["Thiết bị chưa hỗ trợ giọng đọc.","This device doesn’t support speech."],review:["Ôn nhanh","Quick review"],
+sIdx:["Chủ đề","Topic"]};
+const t=k=>L[k][P.set.lang==='en'?1:0];
+
+/* ===== LƯU TIẾN ĐỘ (localStorage) ===== */
+let P={set:{lang:'vi',gender:'f',slow:0,mic:1},seen:{},done:{},days:[],last:null};
+try{const s=JSON.parse(localStorage.getItem('noiuc2')||'{}');P={...P,...s,set:{...P.set,...(s.set||{})}}}catch(e){}
+const save=()=>{try{localStorage.setItem('noiuc2',JSON.stringify(P))}catch(e){}};
+const dk=d=>d.toLocaleDateString('en-CA');
+function recordDay(){const d=dk(new Date());if(!P.days.includes(d))P.days.push(d)}   // học tối thiểu 1 câu là giữ chuỗi
+function streak(){let n=0,d=new Date();if(!P.days.includes(dk(d)))d.setDate(d.getDate()-1);while(P.days.includes(dk(d))){n++;d.setDate(d.getDate()-1)}return n}
+const $=s=>document.querySelector(s);
+let S={v:'home',t:0,i:0,mode:'learn',fb:null,fallback:0,micErr:0,chat:[],turn:0,hint:0};
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3500)}
+
+/* ===== GIỌNG ĐỌC en-AU: chọn theo nam/nữ ===== */
+const FEM=/female|karen|catherine|natasha|samantha|zira|susan|hazel|kate|serena|victoria|fiona|moira|tessa|sonia|libby|emily|olivia/i;
+const MAL=/(^|\W)male|lee|gordon|james|daniel|david|mark|richard|alex|george|rishi|aaron|fred|oliver|ryan|liam/i;
+let voice=null,genderOK=false;
+const rank=x=>{const l=x.lang.replace('_','-');return l==='en-AU'?0:l==='en-GB'?1:l.startsWith('en')?2:9};
+function pickVoice(){if(!('speechSynthesis' in window))return;
+ const c=speechSynthesis.getVoices().filter(x=>rank(x)<9).sort((a,b)=>rank(a)-rank(b));
+ const m=P.set.gender==='m',want=m?MAL:FEM,bad=m?FEM:MAL;
+ voice=c.find(x=>want.test(x.name)&&!bad.test(x.name))||null;genderOK=!!voice;
+ if(!voice)voice=c.find(x=>!bad.test(x.name))||c[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function tts(text,slow){
+ if(!('speechSynthesis' in window))return toast(t('noTTS'));
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-AU';
+ if(voice){u.voice=voice;if(voice.lang.replace('_','-')!=='en-AU'&&!tts.w){tts.w=1;toast(t('noAU'))}}
+ if(!genderOK)u.pitch=P.set.gender==='m'?0.8:1.1;
+ u.rate=(slow||P.set.slow)?0.75:1;speechSynthesis.speak(u)}
+
+/* ===== NHẬN DIỆN GIỌNG NÓI: có dự phòng khi mic hỏng ===== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+S.micErr=SR?0:1;                       // không có SpeechRecognition: tắt mic ngay từ đầu
+const micOn=()=>!!SR&&P.set.mic&&!S.micErr;
+function micFail(){S.micErr=1;S.listening=0;$('#toast').style.display='none';render()}  // mic hỏng: ẩn nút mic, chuyển sang chế độ gõ
+async function listen(cb){
+ if(S.listening)return;
+ if(!micOn()){render();return}
+ S.listening=1;
+ try{
+  // Kiểm tra quyền và thiết bị trước khi bật nhận diện giọng nói
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(x=>x.stop())}
+  const r=new SR();r.lang='en-AU';r.interimResults=false;let got=0,timer;
+  const end=()=>{clearTimeout(timer);S.listening=0};
+  r.onresult=e=>{got=1;end();$('#toast').style.display='none';cb(e.results[0][0].transcript)};
+  r.onnomatch=()=>{end();toast(t('nohear'))};
+  r.onerror=e=>{end();if(['not-allowed','service-not-allowed','audio-capture','network','language-not-supported'].includes(e.error))micFail();else toast(t('nohear'))};
+  r.onend=()=>{if(S.listening){end();if(!got)toast(t('nohear'))}};
+  timer=setTimeout(()=>{try{r.abort()}catch(x){}end();toast(t('nohear'))},12000);
+  toast(t('listening'));r.start();
+ }catch(e){micFail()}}
+const norm=s=>s.toLowerCase().replace(/’/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+function grade(target,heard){const a=norm(target),b=norm(heard);const miss=[...new Set(a.filter(w=>!b.includes(w)))];return{score:1-a.filter(w=>!b.includes(w)).length/a.length,miss,heard}}
+
+/* ===== AI ĐÓNG VAI: Demo/Mock chạy ngay. Dán khóa Gemini vào API_KEY để dùng AI thật (chỉ chạy khi mở file trên máy) ===== */
+const API_KEY='';
+const MOCK=[
+{en:"No worries at all. Anything else I can sort out for you today?",vi:"Không sao đâu. Hôm nay còn gì tôi giúp được nữa không?",hint:"That’s all for now, cheers."},
+{en:"Beauty. Have a good one, and see you next time!",vi:"Tuyệt. Chúc bạn một ngày tốt lành, hẹn gặp lại!",hint:"Thanks heaps, you too!"},
+{en:"Any time, mate. Take care!",vi:"Lúc nào cũng được. Giữ gìn sức khỏe nhé!",hint:"Cheers, bye!"}];
+async function aiReply(text){
+ const prev=lastAI();
+ if(API_KEY){try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+API_KEY,{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({contents:[{parts:[{text:`Bạn là ${T[S.t][3][1]} người Úc, nói tiếng Anh Úc tự nhiên, trình độ trung cấp, tối đa 25 từ. Sau đó xuống dòng "VI:" kèm bản dịch tiếng Việt, rồi xuống dòng "HINT:" kèm một câu đáp mẫu ngắn.\nKhách: ${text}`}]}]})});
+  const m=(await r.json()).candidates[0].content.parts[0].text.match(/^([\s\S]*?)VI:([\s\S]*?)HINT:([\s\S]*)$/);if(m)return{en:m[1].trim(),vi:m[2].trim(),hint:m[3].trim()}}catch(e){}}
+ if(/slow|again|repeat|pardon|sorry|understand/i.test(text))return{en:"No dramas, I’ll say it slower. "+prev.en,vi:"Không sao, tôi sẽ nói chậm lại. "+prev.vi,hint:prev.hint};
+ return MOCK[Math.min(S.turn,MOCK.length-1)]}
+/* Bản dịch tiếng Việt cho mọi câu đáp mẫu và câu gợi ý */
+const RV={
+"Aisle seven, on your left.":"Lối đi số bảy, bên trái bạn.","That’s six ninety-nine.":"Giá sáu đô chín mươi chín.","Yep, it’s half price till Wednesday.":"Có, giảm nửa giá đến thứ Tư.","Let me check the back for you.":"Để tôi vào kho kiểm tra giúp bạn.","It’s good until the twelfth.":"Dùng được đến ngày mười hai.","It’s Australian-grown, mate.":"Hàng trồng ở Úc đó bạn.","Honestly, the home brand’s just as good.":"Thật lòng thì hàng nhãn riêng cũng tốt như vậy.","No worries. Anything else?":"Không sao. Còn gì nữa không?","Let me void that for you.":"Để tôi hủy mục đó giúp bạn.","Sure thing.":"Được chứ.",
+"It comes in navy and charcoal.":"Có màu xanh navy và xám đậm.","Twelve months, with the receipt.":"Mười hai tháng, kèm hóa đơn.","It’s twenty percent off today.":"Hôm nay giảm hai mươi phần trăm.","Do you have your receipt?":"Bạn có mang hóa đơn không?","Sure, as long as it’s unused.":"Được, miễn là chưa sử dụng.","I can knock ten percent off.":"Tôi giảm được mười phần trăm.","Mostly the brand and the materials.":"Chủ yếu khác thương hiệu và chất liệu.","A full refund back to your card.":"Hoàn lại toàn bộ vào thẻ của bạn.","Fair enough, I’ll see what I can do.":"Cũng phải, để tôi xem làm được gì.","We do, with a small deposit.":"Có, với một khoản đặt cọc nhỏ.",
+"Just up the road, on your right.":"Ngay phía trước, bên phải bạn.","Yeah, about ten minutes on foot.":"Được, đi bộ khoảng mười phút.","Fifteen minutes, give or take.":"Khoảng mười lăm phút.","Sure, have you got a pen?":"Được, bạn có bút không?","Around five, I think.":"Tôi nghĩ khoảng năm giờ.","Saturday mornings only.":"Chỉ mở sáng thứ Bảy.","Sure, we’re about here.":"Được, mình đang ở khoảng đây.","No dramas. Go straight, then turn left.":"Không sao. Đi thẳng rồi rẽ trái.","Sure, it’s on my way.":"Được, tiện đường tôi.","No worries, I’ll help you out.":"Không sao, tôi sẽ giúp bạn.",
+"Yep, hop on.":"Có, lên xe đi.","Platform two, over the bridge.":"Sân ga số hai, qua cây cầu.","About four fifty with a concession card.":"Khoảng bốn đô năm mươi với thẻ concession.","Sure, I’ll give you a shout.":"Được, tôi sẽ gọi bạn.","Sorry, there’s a ten-minute delay.":"Xin lỗi, bị trễ mười phút.","Take the train, then change at Central.":"Đi tàu rồi đổi tuyến ở Central.","One change at the next stop.":"Đổi một lần ở trạm kế tiếp.","Hop off here and catch the 401.":"Xuống đây và đi tuyến 401.","Yeah, just tap it on the reader.":"Được, chỉ cần quẹt vào máy đọc.","The last one leaves at ten forty.":"Chuyến cuối khởi hành lúc mười giờ bốn mươi.",
+"Coming right up.":"Có ngay.","It’s our most popular, mate.":"Món được gọi nhiều nhất đó bạn.","No dramas, I’ll let the kitchen know.":"Không sao, tôi sẽ báo nhà bếp.","I’ll check with the chef.":"Tôi sẽ hỏi đầu bếp.","Sorry about that, I’ll sort it out.":"Xin lỗi, tôi sẽ xử lý ngay.","Sure, I’ll bring extra plates.":"Được, tôi mang thêm đĩa.","About ten minutes.":"Khoảng mười phút.","No worries, I’ll pop it in a box.":"Không sao, tôi cho vào hộp.","Yep, it’s on there.":"Vâng, có trong hóa đơn.","Sure, card or cash?":"Được, thẻ hay tiền mặt?",
+"Okay, any other symptoms?":"Vâng, còn triệu chứng nào khác không?","I’ve got a spot at three o’clock.":"Tôi còn chỗ lúc ba giờ.","If it’s lasted a week, yes.":"Nếu đã kéo dài một tuần thì nên.","I’d try this one, twice a day.":"Tôi gợi ý loại này, ngày hai lần.","Let me check your list first.":"Để tôi xem danh sách thuốc của bạn trước.","That’s all right, point to where it hurts.":"Không sao, bạn chỉ chỗ đau nhé.","I’ll write one up for you.":"Tôi sẽ viết giấy cho bạn.","Yes, we bulk bill with your card.":"Có, chúng tôi thanh toán thẳng qua thẻ của bạn.","A week or so, but let’s have a look.":"Khoảng một tuần, nhưng để tôi khám xem.","Sure, I’ll write it up now.":"Được, tôi viết ngay.",
+"Honestly, I can’t complain.":"Thật lòng thì tôi không phàn nàn gì.","Not much, but I’ll keep an ear out.":"Không nhiều, nhưng tôi sẽ để ý.","Sure, why not.":"Được thôi, sao không.","Sure, it’s a bit of a story.":"Được, chuyện hơi dài.","Ha, great minds think alike.":"Ha, người tài nghĩ giống nhau.","Can’t complain, thanks for asking.":"Cũng ổn, cảm ơn bạn đã hỏi.","Tell me about it.":"Đúng quá đi.","Oh really? I’d love to hear more.":"Thật sao? Tôi muốn nghe thêm.","Fair question, let me think.":"Câu hỏi hay, để tôi nghĩ.","Sounds good, see you round.":"Hay đó, gặp lại nhé.",
+"Sure, can I grab your name?":"Được, cho tôi xin tên bạn nhé?","We open at eight-thirty.":"Chúng tôi mở cửa lúc tám giờ rưỡi.","Yes, speaking.":"Vâng, tôi đang nghe.","Hold on, I’ll put you through.":"Xin chờ, tôi nối máy cho bạn.","Who did you speak with?":"Bạn đã nói chuyện với ai?","Sure, can I grab your number?":"Được, cho tôi xin số của bạn?","No worries, how’s Friday?":"Không sao, thứ Sáu được không?","Sorry about the wait.":"Xin lỗi đã để bạn chờ.","Of course, go ahead.":"Dĩ nhiên, bạn cứ nói.","Sure, it’s four seven two one.":"Được, là bốn bảy hai một.",
+"What’s the address of the emergency?":"Địa chỉ nơi xảy ra sự việc là gì?","Help is on the way, stay on the line.":"Hỗ trợ đang đến, xin giữ máy.","Is anyone hurt?":"Có ai bị thương không?","Yeah, I’m coming!":"Có, tôi đến ngay!","Okay, what’s the nearest cross street?":"Vâng, ngã tư gần nhất là gì?","Yes, keep a safe distance.":"Có, hãy giữ khoảng cách an toàn.","I’ll connect you now.":"Tôi nối máy cho bạn ngay.","They’ll be there in minutes.":"Họ sẽ đến trong vài phút.","Okay, can you stay calm for me?":"Vâng, bạn giữ bình tĩnh giúp tôi nhé?","Is she safe right now?":"Bà ấy hiện có an toàn không?",
+"I’ll organise a tradie for you.":"Tôi sẽ sắp xếp thợ cho bạn.","I’ll chase it up with the owner.":"Tôi sẽ nhắc chủ nhà giúp bạn.","I can book someone for Thursday.":"Tôi đặt người đến thứ Năm được.","That’s the landlord’s responsibility.":"Đó là trách nhiệm của chủ nhà.","Can you send us a photo?":"Bạn gửi giúp tôi một tấm ảnh nhé?","It’s on the fifteenth.":"Vào ngày mười lăm.","Between eight and twelve.":"Trong khoảng tám đến mười hai giờ.","Sure, I’ll send it today.":"Được, tôi gửi trong hôm nay.","I’ll see what we can do.":"Tôi sẽ xem mình làm được gì.","It’s listed on the condition report.":"Có ghi trong biên bản tình trạng nhà.",
+/* câu gợi ý trong đóng vai */
+"Yeah, all sorted. Can I pay with eftpos?":"Vâng, đủ rồi. Tôi trả bằng eftpos được không?","Just browsing, but is there a seniors discount?":"Tôi chỉ xem thôi, nhưng có giảm giá cho người lớn tuổi không?","Could you point me towards the post office?":"Bạn chỉ giúp tôi hướng đến bưu điện nhé?","Does this one go to the city?":"Chuyến này có đi vào trung tâm không?","Could I please get a flat white?":"Cho tôi một ly flat white nhé?","I’ve had a sore throat for a few days.":"Tôi bị đau họng mấy ngày nay.","Yeah, I reckon it’s getting hotter every year.":"Ừ, tôi thấy năm nào cũng nóng hơn.","Hi, I’d like to book an appointment.":"Chào, tôi muốn đặt lịch hẹn.","I need an ambulance, there’s been a car accident.":"Tôi cần xe cấp cứu, có tai nạn xe.","The hot water isn’t working in my unit.":"Nước nóng trong căn hộ của tôi không hoạt động.","That’s all for now, cheers.":"Vậy thôi, cảm ơn nhé.","Thanks heaps, you too!":"Cảm ơn nhiều, bạn cũng vậy nhé!","Cheers, bye!":"Cảm ơn, tạm biệt!"};
+/* Gợi ý nói tự nhiên hơn kiểu Úc cho câu người học vừa gửi: [mẫu, VI, EN] */
+const TIPS=[[/thank you/i,"Người Úc hay nói “Thanks heaps” hoặc “Cheers” cho thân mật.","Aussies often say “Thanks heaps” or “Cheers”."],[/\bhello\b/i,"Nói “G’day” nghe rất Úc.","“G’day” sounds more Aussie."],[/\bI want\b/i,"“I’d like…” lịch sự và tự nhiên hơn “I want”.","“I’d like…” is more polite than “I want”."],[/\bgoodbye\b/i,"Thử “See you later” hoặc “Have a good one”.","Try “See you later” or “Have a good one”."],[/\bvery\b/i,"Người Úc hay dùng “heaps”, ví dụ “heaps good”.","Aussies often say “heaps”, e.g. “heaps good”."],[/\byes\b/i,"“Yeah” hoặc “Yep” tự nhiên hơn “Yes”.","“Yeah” or “Yep” sounds more natural than “Yes”."]];
+const tipFor=x=>{const r=TIPS.find(a=>a[0].test(x));return r?r[P.set.lang==='en'?2:1]:''};
+const lastAI=()=>[...S.chat].reverse().find(m=>m.r==='ai');
+function startChat(){const o=T[S.t][4];S.chat=[{r:'ai',en:o[0],vi:o[1],hint:o[2]}];S.turn=0;S.hint=0}
+async function sendMsg(x){S.chat.push({r:'me',en:x,tip:tipFor(x)});S.hint=0;recordDay();save();render();
+ const a=await aiReply(x);S.chat.push({r:'ai',...a});S.turn++;render();tts(a.en)}
+
+/* ===== HÀNH ĐỘNG (xử lý bằng ủy quyền sự kiện) ===== */
+const cur=()=>PH[S.t][S.i],key=()=>S.t+'-'+S.i;
+function touch(){P.seen[key()]=dk(new Date());P.last={t:S.t,i:S.i};recordDay();save()}
+function move(i){S.i=(i+100)%100;S.fb=null;S.fallback=0;P.last={t:S.t,i:S.i};save();render()}
+const A={
+go:v=>{S.v=v;S.fb=null;render();scrollTo(0,0)},
+topic:i=>{S.t=+i;S.i=P.last&&P.last.t==i?P.last.i:0;S.mode='learn';startChat();A.go('topic')},
+cont:()=>A.topic(P.last?P.last.t:0),
+say:v=>{touch();tts(cur().en,v=='1')},sayre:()=>tts(cur().re,false),
+speak:()=>{touch();S.fb=null;listen(h=>{const g=grade(cur().en,h);S.fb=g;if(g.score>=.7)P.done[key()]=1;save();render()})},
+check:()=>{const v=($('#fbin')||{value:''}).value.trim();if(!v)return toast(t('typeIt'));touch();const g=grade(cur().en,v);g.typed=1;S.fb=g;if(g.score>=.7)P.done[key()]=1;save();render()},
+selfmark:()=>{touch();P.done[key()]=1;save();S.fb=null;toast('✅ '+t('marked'));render()},
+next:()=>move(S.i+1),prev:()=>move(S.i-1),rand:()=>move(Math.floor(Math.random()*100)),jump:v=>move(+v),
+mode:v=>{S.mode=v;render()},
+cslow:()=>tts(lastAI().en,true),chint:()=>{S.hint=1;render()},cuse:()=>sendMsg(lastAI().hint),hsay:()=>tts(lastAI().hint,false),
+msay:v=>tts(S.chat[+v].en,false),cmark:()=>{recordDay();save();toast('✅ '+t('marked'))},
+csend:()=>{const v=($('#cin')||{value:''}).value.trim();if(v)sendMsg(v)},ctalk:()=>listen(sendMsg),
+lang:v=>{P.set.lang=v;save();render()},gender:v=>{P.set.gender=v;pickVoice();save();render();A.test()},
+speed:v=>{P.set.slow=+v;save();render()},mic:v=>{P.set.mic=+v;S.micErr=SR?0:1;save();render()},
+test:()=>tts("G’day! Lovely to meet you. No worries, take your time.",false),
+rsay:v=>{const[a,b]=v.split('-');tts(PH[a][b].en,false)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cin')A.csend();if(e.key==='Enter'&&e.target.id==='fbin')A.check()});
+
+/* ===== GIAO DIỆN ===== */
+const B=(a,txt,c='',v='')=>`<button class="${c}" data-a="${a}" data-v="${v}">${txt}</button>`;
+const nm=tp=>tp[P.set.lang==='en'?2:1];
+const nDone=ti=>Object.keys(P.done).filter(k=>k.startsWith(ti+'-')).length;
+function nav(){return`<div class="nav">${[['home','nHome'],['topics','nTopics'],['review','nReview'],['settings','nSet']].map(([v,k])=>B('go',t(k),S.v===v?'on':'',v)).join('')}</div>`}
+function fbBox(){const g=S.fb;if(!g)return'';const m=g.score>=.9?t('great'):g.score>=.7?t('good')+' '+g.miss.join(', '):t('again')+' '+g.miss.join(', ');
+ return`<div class="fb${g.score>=.7?'':' mid'}"><b>${m}</b><p class="sub">${g.typed?t('typed'):t('heard')}: “${g.heard||'…'}”</p></div>`}
+function home(){const la=P.last?T[P.last.t]:T[0];
+ return`<section class="hero"><h1><span>${t('h1')}</span><span>${t('h2')}</span><span>${t('h3')}</span></h1><p class="sub">${t('sub')}</p></section>
+ <span class="pill">🔥 ${streak()} ${t('streak')}</span><span class="pill">✅ ${Object.keys(P.done).length} ${t('practised')}</span>
+ <p>${B('cont',t('cont')+': '+la[0]+' '+nm(la),'big main')}</p>${B('go',t('nTopics'),'big','topics')}`}
+function topics(){return`<h1>${t('topics')}</h1><div class="grid">${T.map((tp,i)=>B('topic',`${tp[0]} ${nm(tp)}<br><span class="sub" style="font-weight:400">${nDone(i)}/100</span>`,'',i)).join('')}</div>`}
+function topic(){const tp=T[S.t];
+ return`<h1>${tp[0]} ${nm(tp)}</h1>${B('mode',t('learnTab'),S.mode==='learn'?'on':'','learn')}${B('mode',t('chatTab'),S.mode==='chat'?'on':'','chat')}`+(S.mode==='learn'?learn():chat())}
+function micBox(){return micOn()?'':`<div class="fb mid"><b>⌨️ ${t('noMic')}</b><p>${t('micOff')}</p></div>`}
+function learn(){const p=cur(),a=PH[S.t];
+ return`<p class="sub">${t('phrase')} ${S.i+1}/100 ${P.done[key()]?'✅':''}</p><div class="card"><div class="en">${p.en}</div><p>🇻🇳 ${p.vi}</p><p class="sub">💡 ${t('ctx')}: ${p.cx}</p>
+ ${B('say',t('listen'),'main','0')}${B('say',t('slow'),'','1')}
+ <hr style="border:0;border-top:2px solid var(--line);margin:12px 0"><p><b>${t('reply')}:</b></p><div class="en" style="font-size:22px">“${p.re}”</div><p class="sub">🇻🇳 ${RV[p.re]||''}</p>${B('sayre','🔊 '+t('hearAI'))}</div>
+ ${micOn()?B('speak',t('speak'),'big rec'):''}${micBox()}
+ <div class="row"><input id="fbin" placeholder="${t('typeIt')}" autocomplete="off">${B('check',t('send'),'main')}</div>
+ ${B('selfmark',t('self'),'big')}${fbBox()}
+ <div class="nav">${B('prev','◀')}${B('rand','🎲')}${B('next','▶','main')}</div>
+ <details><summary>${t('all')}</summary>${a.map((q,i)=>`<button style="width:100%;text-align:left" class="${P.done[S.t+'-'+i]?'main':''}" data-a="jump" data-v="${i}">${i+1}. ${q.en}</button>`).join('')}</details>`}
+function chat(){const tp=T[S.t],l=lastAI();
+ return`<p>${t('chatWith')} <b>${tp[3][P.set.lang==='en'?1:0]}</b></p>`+
+ S.chat.map((m,i)=>m.r==='ai'?`<div class="msg ai"><b>${m.en}</b> ${B('msay','🔊','',i)}<p class="sub">🇻🇳 ${m.vi}</p></div>`:`<div class="msg me"><b>${m.en}</b>${m.tip?`<p>💡 ${m.tip}</p>`:''}</div>`).join('')+
+ (micOn()?B('ctalk',t('speak'),'big rec'):'')+micBox()+
+ `<div class="row"><input id="cin" placeholder="${t('typeIt')}" autocomplete="off">${B('csend',t('send'),'main')}</div>
+ ${B('cslow',t('cSlow'))}${B('chint',t('cHint'))}${B('cmark',t('self'))}
+ ${S.hint?`<div class="fb mid"><b>${t('trySay')}</b><div class="en">${l.hint}</div><p class="sub">🇻🇳 ${RV[l.hint]||''}</p>${B('hsay','🔊 '+t('hearAI'))}${B('cuse',t('useIt'),'main')}</div>`:''}`}
+function review(){const ks=Object.keys(P.seen).reverse().slice(0,40);
+ return`<h1>${t('review')}</h1>`+(ks.length?ks.map(k=>{const[a,b]=k.split('-'),p=PH[a][b];return`<div class="card"><div class="en">${p.en}</div><p>🇻🇳 ${p.vi}</p>${B('rsay',t('listen'),'main',k)}</div>`}).join(''):`<div class="card">${t('none')}</div>`)}
+function settings(){const s=P.set,o=(a,k,v,on)=>B(a,k,on?'on':'',v);
+ return`<h1>${t('nSet')}</h1><div class="card"><h2>${t('sLang')}</h2>${o('lang','Tiếng Việt','vi',s.lang==='vi')}${o('lang','English','en',s.lang==='en')}</div>
+ <div class="card"><h2>${t('sVoice')}</h2>${o('gender',t('female'),'f',s.gender==='f')}${o('gender',t('male'),'m',s.gender==='m')}${B('test',t('test'))}
+ <h2>${t('sSpeed')}</h2>${o('speed',t('normal'),0,!s.slow)}${o('speed',t('slowO'),1,s.slow)}</div>
+ <div class="card"><h2>${t('sMic')}</h2>${o('mic',t('on'),1,s.mic)}${o('mic',t('off'),0,!s.mic)}</div>`}
+function render(){$('#app').innerHTML=nav()+({home,topics,topic,review,settings})[S.v]();document.documentElement.lang=P.set.lang}
+startChat();render();
+</script>
+</body>
+</html>
